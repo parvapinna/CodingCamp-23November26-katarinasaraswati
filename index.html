@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget &amp; Expense Tracker</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <span class="logo">💰 BudgetViz</span>
+      <button id="btn-open-settings" class="btn btn-outline" aria-label="Budget settings">⚙ Budget Settings</button>
+    </div>
+  </header>
+
+  <!-- ── BUDGET SETTINGS MODAL ─────────────────────────────── -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <h2 id="settings-title">Budget Settings</h2>
+      <p class="modal-hint">Set a monthly spending limit per category. Leave blank or 0 for unlimited.</p>
+      <form id="form-settings">
+        <div id="category-budget-rows" class="category-budget-rows"></div>
+        <div class="modal-actions">
+          <button type="button" id="btn-add-category" class="btn btn-ghost">+ Add category</button>
+          <div class="spacer"></div>
+          <button type="button" id="btn-cancel-settings" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── ADD / EDIT EXPENSE MODAL ──────────────────────────── -->
+  <div id="modal-expense" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="expense-title">
+    <div class="modal">
+      <h2 id="expense-title">Add Expense</h2>
+      <form id="form-expense" novalidate>
+        <input type="hidden" id="expense-id" />
+
+        <label for="expense-desc">Description <span class="required">*</span></label>
+        <input id="expense-desc" type="text" placeholder="e.g. Grocery run" required maxlength="80" />
+
+        <label for="expense-amount">Amount (IDR) <span class="required">*</span></label>
+        <input id="expense-amount" type="number" placeholder="0" min="0" step="any" required />
+
+        <label for="expense-category">Category <span class="required">*</span></label>
+        <select id="expense-category" required></select>
+
+        <label for="expense-date">Date <span class="required">*</span></label>
+        <input id="expense-date" type="date" required />
+
+        <label for="expense-note">Note</label>
+        <textarea id="expense-note" rows="2" placeholder="Optional note…" maxlength="200"></textarea>
+
+        <p id="expense-error" class="form-error hidden"></p>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-expense" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-expense">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── MAIN CONTENT ───────────────────────────────────────── -->
+  <main class="app-main">
+
+    <!-- Summary cards -->
+    <section class="summary-row" aria-label="Summary">
+      <div class="card summary-card">
+        <span class="summary-label">Total This Month</span>
+        <span class="summary-value" id="total-month">Rp 0</span>
+      </div>
+      <div class="card summary-card">
+        <span class="summary-label">Total Budget</span>
+        <span class="summary-value" id="total-budget">—</span>
+      </div>
+      <div class="card summary-card">
+        <span class="summary-label">Remaining</span>
+        <span class="summary-value" id="total-remaining">—</span>
+      </div>
+      <div class="card summary-card">
+        <span class="summary-label">Transactions</span>
+        <span class="summary-value" id="total-count">0</span>
+      </div>
+    </section>
+
+    <!-- Charts row -->
+    <section class="charts-row" aria-label="Charts">
+      <div class="card chart-card">
+        <h3>Spending by Category</h3>
+        <canvas id="chart-pie" width="300" height="300" aria-label="Pie chart of spending by category" role="img"></canvas>
+        <div id="legend-pie" class="legend"></div>
+      </div>
+      <div class="card chart-card chart-card--wide">
+        <h3>Monthly Trend (last 6 months)</h3>
+        <canvas id="chart-bar" width="500" height="260" aria-label="Bar chart of monthly spending trend" role="img"></canvas>
+      </div>
+    </section>
+
+    <!-- Budget progress -->
+    <section class="card budget-progress-section" aria-label="Budget progress by category">
+      <h3>Budget vs Spending</h3>
+      <div id="budget-progress-list" class="budget-progress-list">
+        <p class="empty-hint">No categories configured yet. Open ⚙ Budget Settings to add some.</p>
+      </div>
+    </section>
+
+    <!-- Expense list -->
+    <section class="card expenses-section" aria-label="Expense list">
+      <div class="expenses-header">
+        <h3>Expenses</h3>
+        <div class="expenses-controls">
+          <select id="filter-category" aria-label="Filter by category">
+            <option value="">All categories</option>
+          </select>
+          <select id="filter-month" aria-label="Filter by month"></select>
+          <input id="filter-search" type="search" placeholder="Search…" aria-label="Search expenses" />
+          <button id="btn-add-expense" class="btn btn-primary">+ Add Expense</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="expense-table" aria-label="Expense list">
+          <thead>
+            <tr>
+              <th data-sort="date" class="sortable" tabindex="0" role="columnheader" aria-sort="descending">Date ↕</th>
+              <th data-sort="desc" class="sortable" tabindex="0" role="columnheader" aria-sort="none">Description ↕</th>
+              <th data-sort="category" class="sortable" tabindex="0" role="columnheader" aria-sort="none">Category ↕</th>
+              <th data-sort="amount" class="sortable" tabindex="0" role="columnheader" aria-sort="none">Amount ↕</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="expense-tbody"></tbody>
+        </table>
+      </div>
+      <p id="no-expenses" class="empty-hint hidden">No expenses found.</p>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
