@@ -509,13 +509,9 @@ function saveSettings() {
 
 function defaultCategories() {
   return [
-    { name: 'Food & Drink',  budget: 0 },
+    { name: 'Food',  budget: 0 },
     { name: 'Transport',     budget: 0 },
-    { name: 'Shopping',      budget: 0 },
-    { name: 'Entertainment', budget: 0 },
-    { name: 'Health',        budget: 0 },
-    { name: 'Utilities',     budget: 0 },
-    { name: 'Other',         budget: 0 },
+    { name: 'Fun',      budget: 0 }
   ];
 }
 
